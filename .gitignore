@@ -1,2 +1,5 @@
 dist/**
+packages/**
+releases/**
+node_modules/**
 RELEASE.md

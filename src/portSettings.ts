@@ -5,7 +5,7 @@ export interface PortSettings {
     parity: 'none' | 'even' | 'odd';
     flowControl: 'none' | 'hardware';
     lineEnding: 'cr' | 'lf' | 'crlf';
-    terminalMode: 'uart' | 'micropython';
+    terminalMode: 'uart' | 'micropython' | 'lua';
     alias: string;
 }
 

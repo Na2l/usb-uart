@@ -2,7 +2,7 @@
   "name": "usb-local",
   "displayName": "UART Studio",
   "description": "UART/Serial port terminal for VS Code desktop.",
-  "version": "1.0.13",
+  "version": "1.1.0",
   "publisher": "Na2l",
   "repository": {
     "type": "git",
@@ -11,7 +11,7 @@
   "icon": "resources/icons/icon.png",
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Other"],
-  "activationEvents": ["onView:usbLocalPorts", "onCommand:usb-local.uploadFileMpy", "onCommand:usb-local.uploadFolderMpy"],
+  "activationEvents": ["onView:usbLocalPorts", "onCommand:usb-local.uploadFileMpy", "onCommand:usb-local.uploadFolderMpy", "onCommand:usb-local.downloadFileToWorkspace", "onCommand:usb-local.uploadEditedFiles"],
   "main": "./dist/extension.js",
   "contributes": {
     "viewsContainers": {
@@ -29,8 +29,10 @@
       { "command": "usb-local.disconnectPort",    "title": "Disconnect",                      "icon": "$(debug-stop)" },
       { "command": "usb-local.openPortTerminal",  "title": "Open Terminal",                   "icon": "$(terminal)" },
       { "command": "usb-local.configurePort",     "title": "Configure Port",                  "icon": "$(settings-gear)" },
-      { "command": "usb-local.uploadFileMpy",     "title": "Upload to MicroPython Device",        "icon": "$(cloud-upload)" },
-      { "command": "usb-local.uploadFolderMpy",   "title": "Upload Folder to MicroPython Device", "icon": "$(cloud-upload)" }
+      { "command": "usb-local.uploadFileMpy",     "title": "Upload to Device",        "icon": "$(cloud-upload)" },
+      { "command": "usb-local.uploadFolderMpy",   "title": "Upload Folder to Device", "icon": "$(cloud-upload)" },
+      { "command": "usb-local.downloadFileToWorkspace", "title": "Serial Terminal: Download File to Workspace…", "icon": "$(cloud-download)" },
+      { "command": "usb-local.uploadEditedFiles", "title": "Serial Terminal: Upload Edited Files…", "icon": "$(cloud-upload)" }
     ],
     "views": {
       "usbLocal": [
@@ -84,13 +86,28 @@
             "tail":     "exec(\"p=$1.split();n,fn=(int(p[0][1:]),p[1]) if len(p)>1 and p[0][0]=='-' else (10,p[0]);f=open(fn);lines=f.readlines();f.close();[print(l,end='') for l in lines[-n:]]\")"
           },
           "description": "Command shortcuts for MicroPython terminals. Key is the shorthand you type, value is the Python expression sent to the device."
+        },
+        "usb-local.luaShortcuts": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "default": {
+            "ls":    "for k,v in pairs(file.list()) do if '$1'=='' or k:sub(1,#'$1')=='$1' then print(k) end end",
+            "ll":    "for k,v in pairs(file.list()) do if '$1'=='' or k:sub(1,#'$1')=='$1' then print(k,v) end end",
+            "cat":   "local f=file.open('$1','r'); if f then local l=f:read(); while l do print(l) l=f:read() end f:close() else print('open failed') end",
+            "free":  "collectgarbage(); print(node.mem and node.mem.free() or collectgarbage('count'))",
+            "reset": "node.restart()",
+            "ifconfig": "print('STA: '..(wifi.sta.getip() or 'down')); print('AP: '..(wifi.ap.getip() or 'down'))",
+            "head":  "local f=file.open('$1','r'); if f then local n=0 local l=f:read(); while l and n<10 do n=n+1 print(l) l=f:read() end f:close() else print('open failed') end",
+            "tail":  "local f=file.open('$1','r'); if f then local t={} local l=f:read(); while l do t[#t+1]=l l=f:read() end f:close(); for i=#t-9,#t do if i>0 then print(t[i]) end end else print('open failed') end"
+          },
+          "description": "Command shortcuts for Lua (NodeMCU) terminals. Key is the shorthand you type, value is the Lua expression sent to the device. $1 is replaced with the bare first argument (templates self-quote). Built-ins handled locally: alias, format, less."
         }
       }
     }
   },
   "scripts": {
     "clean": "rm -rf dist releases/*",
-    "compile": "webpack",
+    "compile": "webpack && tsc -p tsconfig.lua.json",
     "package": "webpack && npx vsce package --out releases/",
     "publish1": "webpack && npx vsce login Na2l && npsx vsce publish",
     "publish": "webpack && npx vsce login Na2l && npx vsce publish"

@@ -187,6 +187,7 @@ export class PortSettingsPanel {
   <select id="terminalMode">
     <option value="uart">UART — line-buffered input</option>
     <option value="micropython">MicroPython — pass-through input</option>
+    <option value="lua">Lua (NodeMCU)</option>
   </select>
 </div>
 <div class="actions">

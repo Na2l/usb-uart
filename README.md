@@ -33,7 +33,7 @@ Each port has independently saved settings, persisted across VS Code sessions:
 | Parity | None, Even, Odd | None |
 | Flow control | None, Hardware | None |
 | Line ending | CR, LF, CRLF | CR |
-| Terminal mode | UART, MicroPython | UART |
+| Terminal mode | UART, MicroPython, Lua (NodeMCU) | UART |
 | Alias | Custom label | — |
 
 ### Port Aliases
@@ -56,15 +56,42 @@ Default aliases:
 | `free` | `import gc; gc.collect(); print(gc.mem_free())` |
 | `reset` | `import machine; machine.reset()` |
 | `ifconfig` | Show IP config for both STA and AP interfaces |
+| `head` / `tail` | First / last 10 lines of a file |
 
 `$1` is replaced by the argument you type after the alias (e.g. `ls /lib`).
 
-### File Upload to MicroPython Devices
-Upload any file to a connected MicroPython device using the raw REPL protocol:
+### Lua (NodeMCU) Mode
+Switch a port to **Lua (NodeMCU)** mode for ESP8266/ESP32 devices running NodeMCU firmware. Same command-shortcut mechanism as MicroPython, customized via the `usb-local.luaShortcuts` setting; type `alias` to list them. File transfer runs over the plain REPL with a short-line hex protocol (no raw REPL required), paced to suit older firmware.
+
+Default shortcuts:
+
+| Command | Description |
+|---|---|
+| `ls` / `ll` | List files (`ll` includes sizes) |
+| `cat <file>` | Print a file |
+| `head` / `tail` | First / last 10 lines of a file |
+| `free` | Free heap (bytes; KB where `node.mem` is unavailable) |
+| `reset` | Restart the device |
+| `ifconfig` | Show STA and AP IP addresses |
+
+Built-in commands (handled locally, not sent to the device):
+
+| Command | Description |
+|---|---|
+| `alias` | List defined shortcuts |
+| `format` | Wipe the device filesystem (asks for confirmation) |
+| `less <file>` | View a file in the built-in pager |
+| `edit <file>` | Download a file to the workspace and open it in the editor — saving asks to upload it back |
+
+### File Transfer (MicroPython & Lua)
+Upload files or folders to a connected device — the transfer method follows the port's mode (MicroPython raw REPL, or Lua short-line hex protocol):
 - Accessible from the **Explorer context menu**, **Editor context menu**, **Editor title bar**, and the **port context menu**
-- Shows upload progress (bytes transferred)
-- Supports cancellation mid-upload
-- Files are written in binary chunks to avoid overflowing the device's input buffer
+- Shows upload progress (bytes transferred) and supports cancellation mid-upload
+
+Download, edit, and upload back (Lua mode):
+- **Serial Terminal: Download File to Workspace…** fetches a file from the device into `.lua-devices/<device>/` in your workspace and opens it in the editor
+- Edit and save — you're asked whether to upload the file back to the device
+- **Serial Terminal: Upload Edited Files…** re-uploads everything under a device folder
 
 ## Usage
 
@@ -81,6 +108,7 @@ Upload any file to a connected MicroPython device using the raw REPL protocol:
 | Setting | Description |
 |---|---|
 | `usb-local.micropythonShortcuts` | Key/value map of shorthand commands to Python expressions sent in MicroPython mode |
+| `usb-local.luaShortcuts` | Key/value map of shorthand commands to Lua expressions sent in Lua (NodeMCU) mode |
 
 ## Requirements
 
